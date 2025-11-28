@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <title>EduSys 2025</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Fira+Code:wght@400;700&display=swap");
+
+      :root {
+        --primary: #2563eb;
+        --bg-light: #f8fafc;
+        --hacker-bg: #0c0c0c;
+        --hacker-green: #00ff41;
+        --hacker-red: #ff3333;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        overflow: hidden;
+        background: var(--bg-light);
+        display: flex;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      .site-container {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: white;
+        transition: width 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55),
+          filter 0.5s;
+        z-index: 2;
+        overflow: hidden;
+      }
+
+      body.hacker-mode .site-container {
+        width: 50vw;
+        filter: grayscale(80%) contrast(120%);
+        border-right: 4px solid var(--hacker-red);
+      }
+
+      .terminal-container {
+        width: 0;
+        opacity: 0;
+        height: 100vh;
+        background: var(--hacker-bg);
+        color: var(--hacker-green);
+        font-family: "Fira Code", monospace;
+        padding: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        transition: width 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55),
+          opacity 0.5s;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      body.hacker-mode .terminal-container {
+        width: 50vw;
+        opacity: 1;
+        padding: 20px;
+      }
+
+      .login-card {
+        width: 380px;
+        padding: 40px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        transition: 0.4s;
+      }
+      .logo {
+        font-weight: 800;
+        font-size: 24px;
+        color: var(--primary);
+        margin-bottom: 30px;
+        display: block;
+        letter-spacing: -1px;
+      }
+
+      .input-group {
+        text-align: left;
+        margin-bottom: 20px;
+      }
+      .input-group label {
+        display: block;
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 5px;
+      }
+      .mock-input {
+        width: 100%;
+        padding: 12px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        color: #334155;
+        font-family: "Inter", sans-serif;
+        box-sizing: border-box;
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+      }
+
+      .btn-login {
+        width: 100%;
+        padding: 14px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .btn-login:hover {
+        background: #1d4ed8;
+      }
+
+      .dashboard {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #f8fafc;
+        display: none;
+        flex-direction: column;
+        padding: 40px;
+        box-sizing: border-box;
+      }
+      .dash-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+      .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .hacked-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.95);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        color: var(--hacker-red);
+      }
+      .glitch-title {
+        font-size: 60px;
+        font-weight: 900;
+        animation: glitch 0.3s infinite;
+      }
+      .dump-box {
+        width: 80%;
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid var(--hacker-red);
+        padding: 20px;
+        font-family: "Fira Code", monospace;
+        margin-top: 20px;
+        color: white;
+      }
+
+      .term-header {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid #333;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        color: #666;
+        font-size: 12px;
+      }
+      .log-display {
+        flex: 1;
+        overflow-y: auto;
+        margin-bottom: 20px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .cmd-line {
+        display: flex;
+        align-items: center;
+        border-top: 1px solid #333;
+        padding-top: 15px;
+        font-size: 16px;
+      }
+      .prompt {
+        color: var(--primary);
+        margin-right: 10px;
+        font-weight: bold;
+      }
+      input#hacker-input {
+        background: transparent;
+        border: none;
+        color: white;
+        width: 100%;
+        font-family: "Fira Code", monospace;
+        font-size: 16px;
+        outline: none;
+      }
+
+      @keyframes glitch {
+        0% {
+          transform: translate(0);
+        }
+        20% {
+          transform: translate(-2px, 2px);
+        }
+        40% {
+          transform: translate(-2px, -2px);
+        }
+        60% {
+          transform: translate(2px, 2px);
+        }
+        80% {
+          transform: translate(2px, -2px);
+        }
+        100% {
+          transform: translate(0);
+        }
+      }
+
+      .hint {
+        position: fixed;
+        bottom: 10px;
+        right: 10px;
+        color: #ccc;
+        opacity: 0.3;
+        font-size: 10px;
+        font-family: monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="site-container" id="siteArea">
+      <div class="login-card" id="loginCard">
+        <span class="logo"
+          >EduSystem <span style="font-weight: 300">Portal</span></span
+        >
+        <div class="input-group">
+          <label>Usuário Acadêmico</label>
+          <div class="mock-input" id="mirror-user">...</div>
+        </div>
+        <div class="input-group">
+          <label>Senha</label>
+          <div class="mock-input">••••••••</div>
+        </div>
+        <button class="btn-login" id="loginBtn">Entrar no Sistema</button>
+        <p style="font-size: 10px; color: #94a3b8; margin-top: 20px">
+          Sistema Seguro v4.0 | Criptografia Ativa
+        </p>
+      </div>
+
+      <div class="dashboard" id="dashboard">
+        <div class="dash-nav">
+          <h2 style="margin: 0; color: #1e293b">
+            Bem-vindo,
+            <span id="dash-name" style="color: var(--primary)">Usuário</span>
+          </h2>
+          <button
+            onclick="logout()"
+            style="
+              padding: 8px 16px;
+              background: #e2e8f0;
+              border: none;
+              border-radius: 6px;
+              cursor: pointer;
+            "
+          >
+            Sair
+          </button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>📅 Calendário</h3>
+            <p>Próxima reunião: 14h00</p>
+          </div>
+          <div class="stat-card">
+            <h3>👥 Alunos</h3>
+            <p>Total matriculados: 450</p>
+          </div>
+          <div class="stat-card">
+            <h3>📊 Notas</h3>
+            <p>Média do bimestre: 7.8</p>
+          </div>
+          <div class="stat-card">
+            <h3>✅ Sistema</h3>
+            <p>Status: <span style="color: green">Online</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hacked-overlay" id="hackedScreen">
+        <div class="glitch-title">SYSTEM FAILURE</div>
+        <p>UNAUTHORIZED ACCESS DETECTED</p>
+        <div class="dump-box" id="dumpList"></div>
+        <button
+          onclick="resetSystem()"
+          style="
+            margin-top: 20px;
+            background: transparent;
+            border: 1px solid red;
+            color: red;
+            padding: 10px;
+            cursor: pointer;
+          "
+        >
+          REINICIAR SERVIDOR
+        </button>
+      </div>
+    </div>
+
+    <div class="terminal-container">
+      <div class="term-header">
+        <span>ROOT@KALI-LINUX</span>
+        <span
+          >STATUS:
+          <span id="fw-status" style="color: red">UNSECURED</span></span
+        >
+      </div>
+      <div class="log-display" id="termLogs">
+        <div style="color: #666; margin-bottom: 20px">
+          > EduSystem Pentest Console v1.0 loaded.<br />
+          > Aguardando input...<br />
+        </div>
+      </div>
+      <div class="cmd-line">
+        <span class="prompt">root@kali:~#</span>
+        <input
+          type="text"
+          id="hacker-input"
+          autocomplete="off"
+          placeholder="Comando..."
+          autofocus
+        />
+      </div>
+    </div>
+
+    <div class="hint">Press [CTRL + SPACE] to hack</div>
+
+    <script>
+      const input = document.getElementById("hacker-input");
+      const logs = document.getElementById("termLogs");
+      const mirrorUser = document.getElementById("mirror-user");
+      const loginCard = document.getElementById("loginCard");
+      const dashboard = document.getElementById("dashboard");
+      const hackedScreen = document.getElementById("hackedScreen");
+      const dumpList = document.getElementById("dumpList");
+
+      let isHackerMode = false;
+      let isFirewall = false;
+
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.code === "Space") {
+          e.preventDefault();
+          isHackerMode = !isHackerMode;
+
+          document.body.classList.toggle("hacker-mode");
+
+          if (isHackerMode) {
+            setTimeout(() => input.focus(), 600);
+          }
+        }
+      });
+
+      input.addEventListener("keyup", (e) => {
+        const val = input.value;
+
+        if (
+          !val.startsWith("scan") &&
+          !val.startsWith("firewall") &&
+          !val.startsWith("decrypt")
+        ) {
+          mirrorUser.innerText = val || "...";
+        }
+
+        if (e.key === "Enter") {
+          processCommand(val);
+          input.value = "";
+        }
+      });
+
+      function log(msg, color = "white") {
+        const div = document.createElement("div");
+        div.innerHTML = `> ${msg}`;
+        div.style.color = color;
+        logs.appendChild(div);
+        logs.scrollTop = logs.scrollHeight;
+      }
+
+      async function processCommand(cmd) {
+        log(cmd, "#ccc");
+
+        const cleanCmd = cmd.trim().toLowerCase();
+
+        if (cleanCmd === "scan") {
+          log("Scanning target 192.168.0.1...", "yellow");
+          setTimeout(
+            () => log("VULNERABILITY FOUND: SQL Injection on /login", "red"),
+            800
+          );
+          return;
+        }
+
+        if (cleanCmd === "firewall on") {
+          isFirewall = true;
+          document.getElementById("fw-status").innerText = "SECURE";
+          document.getElementById("fw-status").style.color = "#00ff41";
+          log("Firewall ACTIVATED. Inputs are now sanitized.", "#00ff41");
+          return;
+        }
+
+        if (cleanCmd === "decrypt") {
+          const hashes = document.querySelectorAll(".hash");
+          if (hashes.length === 0) return log("No hashes found.", "yellow");
+          log("Brute-forcing MD5 hashes...", "yellow");
+          hashes.forEach((el) => {
+            setTimeout(() => {
+              el.innerText = el.getAttribute("data-real");
+              el.style.color = "#00ff41";
+            }, 1000);
+          });
+          return;
+        }
+
+        executeLogin(cmd);
+      }
+
+      async function executeLogin(payload) {
+        log(`Sending payload...`, "cyan");
+
+        try {
+          const req = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: payload,
+              password: "escola123",
+              secureMode: isFirewall,
+            }),
+          });
+          const data = await req.json();
+
+          log(`Server Query: ${data.query}`, "gray");
+
+          if (data.status === "SUCCESS") {
+            log("ACCESS GRANTED.", "#00ff41");
+            showDashboard(data.user.name);
+          } else if (data.status === "HACKED") {
+            log("CRITICAL: DATA LEAK.", "red");
+            triggerHack(data.data);
+          } else {
+            log("Access Denied.", "orange");
+            alert("Login Inválido!");
+          }
+        } catch (e) {
+          log("Connection Error", "red");
+        }
+      }
+
+      function showDashboard(name) {
+        loginCard.style.display = "none";
+        dashboard.style.display = "flex";
+        document.getElementById("dash-name").innerText = name;
+        if (isHackerMode) {
+          isHackerMode = false;
+          document.body.classList.remove("hacker-mode");
+        }
+      }
+
+      function logout() {
+        dashboard.style.display = "none";
+        loginCard.style.display = "block";
+        mirrorUser.innerText = "...";
+      }
+
+      function triggerHack(data) {
+        loginCard.style.display = "none";
+        hackedScreen.style.display = "flex";
+        dumpList.innerHTML = "";
+
+        data.forEach((row) => {
+          const isSecret = row.level ? true : false;
+          const content = isSecret
+            ? `SECRET: ${row.title} | ${row.content}`
+            : `USER: ${row.username} | PASS: <span class="hash" data-real="escola123">${row.password}</span>`;
+
+          const div = document.createElement("div");
+          div.innerHTML = content;
+          div.style.color = isSecret ? "red" : "white";
+          div.style.borderBottom = "1px dashed #333";
+          div.style.padding = "5px";
+          dumpList.appendChild(div);
+        });
+      }
+
+      function resetSystem() {
+        hackedScreen.style.display = "none";
+        loginCard.style.display = "block";
+        mirrorUser.innerText = "...";
+        log("System rebooted.", "yellow");
+      }
+    </script>
+  </body>
+</html>
